@@ -74,3 +74,13 @@ class MembershipCardIssuedV2:
 class RewardAccountClosed:
     account_id: str = String(required=True)
     closed_at: datetime = DateTime(required=True)
+
+
+@loyalty.event(part_of="RewardAccount")
+class PointsRefunded:
+    account_id: str = String(required=True)
+    customer_id: str | None = String()
+    points: int = Integer(required=True)
+    balance_after: int = Integer(required=True)
+    reason: str | None = String()
+    occurred_at: datetime = DateTime(required=True)

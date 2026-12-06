@@ -10,6 +10,7 @@ from loyalty.domain import loyalty
 from loyalty.reward.events import (
     PointsEarned,
     PointsRedeemed,
+    PointsRefunded,
     RewardAccountClosed,
     RewardAccountEnrolled,
     TierUpgraded,
@@ -57,6 +58,14 @@ class RewardAccountViewProjector:
 
     @on(PointsRedeemed)
     def on_redeemed(self, event: PointsRedeemed) -> None:
+        repo = current_domain.repository_for(RewardAccountView)
+        view = repo.get(event.account_id)
+        view.points_balance = event.balance_after
+        view.updated_at = event.occurred_at
+        repo.add(view)
+
+    @on(PointsRefunded)
+    def on_refunded(self, event: PointsRefunded) -> None:
         repo = current_domain.repository_for(RewardAccountView)
         view = repo.get(event.account_id)
         view.points_balance = event.balance_after

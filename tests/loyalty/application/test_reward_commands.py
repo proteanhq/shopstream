@@ -6,10 +6,11 @@ the read models, including the cache-backed PointsLeaderboard projection.
 
 from protean import current_domain
 
+from loyalty.campaign.management import ActivateCampaign, LaunchCampaign
 from loyalty.projections.points_leaderboard import PointsLeaderboard
 from loyalty.projections.reward_account_view import RewardAccountView
 from loyalty.reward.enrollment import EnrollRewardAccount
-from loyalty.reward.points import EarnPoints, RedeemPoints
+from loyalty.reward.points import EarnPoints, RedeemPoints, RefundPoints
 from loyalty.reward.reward_account import RewardAccount
 
 
@@ -59,3 +60,27 @@ class TestRewardCommands:
 
         entry = current_domain.view_for(PointsLeaderboard).get(account_id)
         assert entry.points_balance == 70
+
+    def test_refund_adds_the_raw_amount_under_an_active_multiplier(self):
+        account_id = _enroll()
+        current_domain.process(EarnPoints(account_id=account_id, amount=100), asynchronous=False)
+        campaign_id = current_domain.process(
+            LaunchCampaign(
+                campaign_code="DOUBLE",
+                name="Double points",
+                discount_type="points_multiplier",
+                discount_value=2,
+            ),
+            asynchronous=False,
+        )
+        current_domain.process(ActivateCampaign(campaign_id=campaign_id), asynchronous=False)
+
+        current_domain.process(RefundPoints(account_id=account_id, amount=30), asynchronous=False)
+
+        account = current_domain.repository_for(RewardAccount).get(account_id)
+        assert account.points_balance == 130
+        assert account.lifetime_points == 100
+        refunds = [e for e in account.entries if e.entry_type == "adjust"]
+        assert len(refunds) == 1
+        assert refunds[0].amount == 30
+        assert refunds[0].reason == "redemption_refund"

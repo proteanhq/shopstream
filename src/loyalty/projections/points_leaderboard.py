@@ -15,6 +15,7 @@ from loyalty.domain import loyalty
 from loyalty.reward.events import (
     PointsEarned,
     PointsRedeemed,
+    PointsRefunded,
     RewardAccountEnrolled,
 )
 from loyalty.reward.reward_account import RewardAccount
@@ -52,6 +53,10 @@ class PointsLeaderboardProjector:
 
     @on(PointsRedeemed)
     def on_redeemed(self, event: PointsRedeemed) -> None:
+        self._set_balance(event.account_id, event.balance_after)
+
+    @on(PointsRefunded)
+    def on_refunded(self, event: PointsRefunded) -> None:
         self._set_balance(event.account_id, event.balance_after)
 
     def _set_balance(self, account_id: str, balance: int) -> None:

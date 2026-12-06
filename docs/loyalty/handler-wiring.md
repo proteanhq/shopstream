@@ -50,6 +50,7 @@ flowchart LR
     ch_loyalty_reward_enrollment_EnrollRewardAccountHandler --> agg_loyalty_reward_reward_account_RewardAccount[RewardAccount]
     cmd_loyalty_reward_points_EarnPoints[/EarnPoints/] --> ch_loyalty_reward_points_PointsHandler
     cmd_loyalty_reward_points_RedeemPoints[/RedeemPoints/] --> ch_loyalty_reward_points_PointsHandler
+    cmd_loyalty_reward_points_RefundPoints[/RefundPoints/] --> ch_loyalty_reward_points_PointsHandler
     ch_loyalty_reward_points_PointsHandler --> agg_loyalty_reward_reward_account_RewardAccount[RewardAccount]
 ```
 
@@ -112,6 +113,7 @@ flowchart LR
     end
     evt_loyalty_reward_events_PointsEarned([PointsEarned]) --> proj_loyalty_projections_points_leaderboard_PointsLeaderboardProjector
     evt_loyalty_reward_events_PointsRedeemed([PointsRedeemed]) --> proj_loyalty_projections_points_leaderboard_PointsLeaderboardProjector
+    evt_loyalty_reward_events_PointsRefunded([PointsRefunded]) --> proj_loyalty_projections_points_leaderboard_PointsLeaderboardProjector
     evt_loyalty_reward_events_RewardAccountEnrolled([RewardAccountEnrolled]) --> proj_loyalty_projections_points_leaderboard_PointsLeaderboardProjector
 ```
 
@@ -139,6 +141,7 @@ flowchart LR
     end
     evt_loyalty_reward_events_PointsEarned([PointsEarned]) --> proj_loyalty_projections_reward_account_view_RewardAccountViewProjector
     evt_loyalty_reward_events_PointsRedeemed([PointsRedeemed]) --> proj_loyalty_projections_reward_account_view_RewardAccountViewProjector
+    evt_loyalty_reward_events_PointsRefunded([PointsRefunded]) --> proj_loyalty_projections_reward_account_view_RewardAccountViewProjector
     evt_loyalty_reward_events_RewardAccountClosed([RewardAccountClosed]) --> proj_loyalty_projections_reward_account_view_RewardAccountViewProjector
     evt_loyalty_reward_events_RewardAccountEnrolled([RewardAccountEnrolled]) --> proj_loyalty_projections_reward_account_view_RewardAccountViewProjector
     evt_loyalty_reward_events_TierUpgraded([TierUpgraded]) --> proj_loyalty_projections_reward_account_view_RewardAccountViewProjector

@@ -22,7 +22,7 @@ from loyalty.redemption.events import (
     VoucherIssuanceFailed,
     VoucherIssued,
 )
-from loyalty.reward.points import EarnPoints, RedeemPoints
+from loyalty.reward.points import EarnPoints, RedeemPoints, RefundPoints
 
 RID = "red-001"
 ACC = "acc-001"
@@ -98,9 +98,11 @@ class TestCompensationFlow:
         assert result.failure_reason == "sold out"
         assert result.is_complete
 
-        # Compensating action: the reserved points are refunded via EarnPoints.
-        refunds = _commands_of(mock_domain, EarnPoints)
+        # Compensating action: the reserved points are refunded via RefundPoints.
+        refunds = _commands_of(mock_domain, RefundPoints)
         assert len(refunds) == 1 and refunds[0].amount == 200
+        assert refunds[0].reason == f"redemption_refund:{RID}"
+        assert _commands_of(mock_domain, EarnPoints) == []
         comps = _commands_of(mock_domain, CompensateRedemption)
         assert len(comps) == 1 and comps[0].refunded_points == 200
 

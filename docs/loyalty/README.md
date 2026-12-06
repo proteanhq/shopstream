@@ -153,6 +153,7 @@ stateDiagram-v2
 | `RewardAccountEnrolled` 📢 | Customer enrols into the program | RewardAccountView + PointsLeaderboard projections created |
 | `PointsEarned` 📢 | Account earns points from an order, a delivery bonus, a review bonus or a transfer in. The count is in `points` (was `amount`) | Balance + lifetime updated on RewardAccountView; PointsLeaderboard balance updated; ledger entry appended |
 | `PointsRedeemed` 📢 | Account redeems points (or transfer out); the count is in `points` (was `amount`) | Balance updated on both projections; ledger entry appended; Notifications sends a redemption notice |
+| `PointsRefunded` | The RedemptionSaga returns the points of a redemption whose voucher failed | Balance updated on both projections (lifetime unchanged); `adjust` ledger entry appended |
 | `TierUpgraded` 📢 | Lifetime points cross a tier threshold while earning | RewardAccountView tier updated; Notifications sends a congratulatory notice |
 | `MembershipCardIssuedV2` | A membership card is attached to the account | (read models unchanged; informational). `issued_on` is a date |
 | `MembershipCardIssued` | Nothing raises it any more: deprecated, superseded by `MembershipCardIssuedV2` | Stays registered until it is removed, so raising it emits a `ProteanDeprecationWarning` and `protean check` reports `DEPRECATED_ELEMENT` |
@@ -173,6 +174,7 @@ an event **producer** as well as a consumer; published RewardAccount events carr
 | `EnrollRewardAccount` | Customer / system | Creates an Active bronze account; generates a valid `member_code` if none supplied | `RewardAccountEnrolled` |
 | `EarnPoints` | System | Loads the account, adds points (balance + lifetime; **boosted by any active `points_multiplier` campaign**), appends a ledger entry | `PointsEarned` |
 | `RedeemPoints` | Customer | Loads the account, subtracts points (over-redemption rejected by the balance invariant), appends a ledger entry | `PointsRedeemed` |
+| `RefundPoints` | RedemptionSaga | Loads the account, adds the exact amount to the balance (no lifetime points, no promo multiplier, no tier change), appends an `adjust` ledger entry | `PointsRefunded` |
 | `LaunchCampaign` | Marketing | Creates a draft event-sourced `PromoCampaign` | `CampaignLaunched` |
 | `ActivateCampaign` / `PauseCampaign` / `ExpireCampaign` | Marketing | Drives the campaign through its lifecycle | `CampaignActivated` / `CampaignPaused` / `CampaignExpired` |
 
@@ -190,8 +192,8 @@ One write path is **not** a CQRS command, to exercise the alternative Protean pa
 
 | Projection | Storage | Purpose | Built From |
 |-----------|---------|---------|-----------|
-| `RewardAccountView` | Database | Per-account view: customer, tier, status, balance, lifetime points | `RewardAccountEnrolled` (create), `PointsEarned`, `PointsRedeemed`, `TierUpgraded`, `RewardAccountClosed` |
-| `PointsLeaderboard` | **Cache** (`cache="loyalty"`) | Live points balance per account for leaderboard reads | `RewardAccountEnrolled` (create), `PointsEarned`, `PointsRedeemed` |
+| `RewardAccountView` | Database | Per-account view: customer, tier, status, balance, lifetime points | `RewardAccountEnrolled` (create), `PointsEarned`, `PointsRedeemed`, `PointsRefunded`, `TierUpgraded`, `RewardAccountClosed` |
+| `PointsLeaderboard` | **Cache** (`cache="loyalty"`) | Live points balance per account for leaderboard reads | `RewardAccountEnrolled` (create), `PointsEarned`, `PointsRedeemed`, `PointsRefunded` |
 | `CampaignCatalog` | Database | Flat, queryable catalog of campaigns + status; the read side the multiplier consults and the API lists | `CampaignLaunched` (create), `CampaignActivated`, `CampaignPaused`, `CampaignExpired` |
 
 `PointsLeaderboard` is the only **cache-backed** projection in ShopStream. Cache projections
@@ -312,7 +314,7 @@ voucher can't be issued.
 **Decision:** A second process manager, `RedemptionSaga`, orchestrates the flow:
 `RedemptionRequested` → reserve points (`RedeemPoints`) → `PointsReserved` → issue voucher →
 `VoucherIssued` ⇒ complete, or `VoucherIssuanceFailed` ⇒ **compensate** by refunding the points
-(`EarnPoints`) and marking the redemption compensated. The `Redemption` aggregate only records
+(`RefundPoints`) and marking the redemption compensated. The `Redemption` aggregate only records
 each transition (`requested → points_reserved → voucher_issued → completed | compensated`); the
 saga owns the decisions.
 
