@@ -1,6 +1,6 @@
 {
   "$schema": "https://protean.dev/ir/v0.3.0/schema.json",
-  "checksum": "sha256:7f7973325d23ebc4000dd22e07f2765e932a3af7e50b07ba35ebc6246cc8ca8f",
+  "checksum": "sha256:6433ef6d3e5c54f03db4ca976e1048284892d88cc09350d3e9d5602a5f4cf5c0",
   "clusters": {
     "loyalty.campaign.campaign.PromoCampaign": {
       "aggregate": {
@@ -1364,6 +1364,9 @@
             ],
             "Loyalty.RedeemPoints.v1": [
               "redeem"
+            ],
+            "Loyalty.RefundPoints.v1": [
+              "refund"
             ]
           },
           "method_edges": {
@@ -1380,6 +1383,14 @@
                 {
                   "element": "loyalty.reward.reward_account.RewardAccount",
                   "method": "redeem_points"
+                }
+              ]
+            },
+            "refund": {
+              "invokes": [
+                {
+                  "element": "loyalty.reward.reward_account.RewardAccount",
+                  "method": "refund_points"
                 }
               ]
             }
@@ -1473,6 +1484,34 @@
           "fqn": "loyalty.reward.points.RedeemPoints",
           "module": "loyalty.reward.points",
           "name": "RedeemPoints",
+          "part_of": "loyalty.reward.reward_account.RewardAccount"
+        },
+        "loyalty.reward.points.RefundPoints": {
+          "__type__": "Loyalty.RefundPoints.v1",
+          "__version__": 1,
+          "element_type": "COMMAND",
+          "fields": {
+            "account_id": {
+              "kind": "identifier",
+              "min_length": 1,
+              "required": true,
+              "type": "Identifier"
+            },
+            "amount": {
+              "kind": "standard",
+              "required": true,
+              "type": "Integer"
+            },
+            "reason": {
+              "default": "redemption_refund",
+              "kind": "standard",
+              "max_length": 255,
+              "type": "String"
+            }
+          },
+          "fqn": "loyalty.reward.points.RefundPoints",
+          "module": "loyalty.reward.points",
+          "name": "RefundPoints",
           "part_of": "loyalty.reward.reward_account.RewardAccount"
         }
       },
@@ -1766,6 +1805,50 @@
           "name": "PointsRedeemed",
           "part_of": "loyalty.reward.reward_account.RewardAccount",
           "published": true
+        },
+        "loyalty.reward.events.PointsRefunded": {
+          "__type__": "Loyalty.PointsRefunded.v1",
+          "__version__": 1,
+          "element_type": "EVENT",
+          "fields": {
+            "account_id": {
+              "kind": "standard",
+              "max_length": 255,
+              "min_length": 1,
+              "required": true,
+              "type": "String"
+            },
+            "balance_after": {
+              "kind": "standard",
+              "required": true,
+              "type": "Integer"
+            },
+            "customer_id": {
+              "kind": "standard",
+              "max_length": 255,
+              "type": "String"
+            },
+            "occurred_at": {
+              "kind": "standard",
+              "required": true,
+              "type": "DateTime"
+            },
+            "points": {
+              "kind": "standard",
+              "required": true,
+              "type": "Integer"
+            },
+            "reason": {
+              "kind": "standard",
+              "max_length": 255,
+              "type": "String"
+            }
+          },
+          "fqn": "loyalty.reward.events.PointsRefunded",
+          "is_fact_event": false,
+          "module": "loyalty.reward.events",
+          "name": "PointsRefunded",
+          "part_of": "loyalty.reward.reward_account.RewardAccount"
         },
         "loyalty.reward.events.RewardAccountClosed": {
           "__type__": "Loyalty.RewardAccountClosed.v1",
@@ -2423,6 +2506,22 @@
     {
       "category": "handler_completeness",
       "code": "UNRAISED_EVENT",
+      "element": "loyalty.reward.events.PointsRefunded",
+      "level": "info",
+      "message": "Event PointsRefunded is raised by no aggregate or entity method",
+      "rule": {
+        "fix": "Raise the event from the aggregate or entity method that makes the change it records, or remove the event if nothing produces it.",
+        "rationale": "An event that no aggregate or entity method raises is declared and wired but produced by none of them. The check reads only aggregate and entity method bodies, so an event raised from a command handler, subscriber, or module-level factory is outside its scope and still shows here."
+      },
+      "suggestion": "Raise the event from the aggregate or entity method that makes the change it records, or remove the event if nothing produces it.",
+      "teaching_skills": [
+        "event",
+        "refactor-introduce-events"
+      ]
+    },
+    {
+      "category": "handler_completeness",
+      "code": "UNRAISED_EVENT",
       "element": "loyalty.reward.events.RewardAccountClosed",
       "level": "info",
       "message": "Event RewardAccountClosed is raised by no aggregate or entity method",
@@ -2536,7 +2635,8 @@
       "loyalty.redemption.commands.ReserveRedemptionPoints",
       "loyalty.reward.enrollment.EnrollRewardAccount",
       "loyalty.reward.points.EarnPoints",
-      "loyalty.reward.points.RedeemPoints"
+      "loyalty.reward.points.RedeemPoints",
+      "loyalty.reward.points.RefundPoints"
     ],
     "COMMAND_HANDLER": [
       "loyalty.campaign.management.PromoCampaignHandler",
@@ -2572,6 +2672,7 @@
       "loyalty.reward.events.MembershipCardIssuedV2",
       "loyalty.reward.events.PointsEarned",
       "loyalty.reward.events.PointsRedeemed",
+      "loyalty.reward.events.PointsRefunded",
       "loyalty.reward.events.RewardAccountClosed",
       "loyalty.reward.events.RewardAccountEnrolled",
       "loyalty.reward.events.TierUpgraded"
@@ -3004,6 +3105,9 @@
             "Loyalty.PointsRedeemed.v1": [
               "on_redeemed"
             ],
+            "Loyalty.PointsRefunded.v1": [
+              "on_refunded"
+            ],
             "Loyalty.RewardAccountEnrolled.v1": [
               "on_enrolled"
             ]
@@ -3259,6 +3363,9 @@
             ],
             "Loyalty.PointsRedeemed.v1": [
               "on_redeemed"
+            ],
+            "Loyalty.PointsRefunded.v1": [
+              "on_refunded"
             ],
             "Loyalty.RewardAccountClosed.v1": [
               "on_closed"

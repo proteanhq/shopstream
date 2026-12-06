@@ -91,10 +91,12 @@ flowchart TD
         cmd_loyalty_reward_enrollment_EnrollRewardAccount[/EnrollRewardAccount/]
         cmd_loyalty_reward_points_EarnPoints[/EarnPoints/]
         cmd_loyalty_reward_points_RedeemPoints[/RedeemPoints/]
+        cmd_loyalty_reward_points_RefundPoints[/RefundPoints/]
         evt_loyalty_reward_events_MembershipCardIssued([MembershipCardIssued])
         evt_loyalty_reward_events_MembershipCardIssuedV2([MembershipCardIssuedV2])
         evt_loyalty_reward_events_PointsEarned([PointsEarned])
         evt_loyalty_reward_events_PointsRedeemed([PointsRedeemed])
+        evt_loyalty_reward_events_PointsRefunded([PointsRefunded])
         evt_loyalty_reward_events_RewardAccountClosed([RewardAccountClosed])
         evt_loyalty_reward_events_RewardAccountEnrolled([RewardAccountEnrolled])
         evt_loyalty_reward_events_TierUpgraded([TierUpgraded])
@@ -105,11 +107,13 @@ flowchart TD
     hdlr_loyalty_reward_enrollment_EnrollRewardAccountHandler --> agg_loyalty_reward_reward_account_RewardAccount
     cmd_loyalty_reward_points_EarnPoints --> hdlr_loyalty_reward_points_PointsHandler
     cmd_loyalty_reward_points_RedeemPoints --> hdlr_loyalty_reward_points_PointsHandler
+    cmd_loyalty_reward_points_RefundPoints --> hdlr_loyalty_reward_points_PointsHandler
     hdlr_loyalty_reward_points_PointsHandler --> agg_loyalty_reward_reward_account_RewardAccount
     agg_loyalty_reward_reward_account_RewardAccount --> evt_loyalty_reward_events_MembershipCardIssued
     agg_loyalty_reward_reward_account_RewardAccount --> evt_loyalty_reward_events_MembershipCardIssuedV2
     agg_loyalty_reward_reward_account_RewardAccount --> evt_loyalty_reward_events_PointsEarned
     agg_loyalty_reward_reward_account_RewardAccount --> evt_loyalty_reward_events_PointsRedeemed
+    agg_loyalty_reward_reward_account_RewardAccount --> evt_loyalty_reward_events_PointsRefunded
     agg_loyalty_reward_reward_account_RewardAccount --> evt_loyalty_reward_events_RewardAccountClosed
     agg_loyalty_reward_reward_account_RewardAccount --> evt_loyalty_reward_events_RewardAccountEnrolled
     agg_loyalty_reward_reward_account_RewardAccount --> evt_loyalty_reward_events_TierUpgraded
@@ -132,6 +136,7 @@ flowchart LR
     evt_loyalty_redemption_events_VoucherIssued([VoucherIssued])
     evt_loyalty_reward_events_PointsEarned([PointsEarned])
     evt_loyalty_reward_events_PointsRedeemed([PointsRedeemed])
+    evt_loyalty_reward_events_PointsRefunded([PointsRefunded])
     evt_loyalty_reward_events_RewardAccountClosed([RewardAccountClosed])
     evt_loyalty_reward_events_RewardAccountEnrolled([RewardAccountEnrolled])
     evt_loyalty_reward_events_TierUpgraded([TierUpgraded])
@@ -160,6 +165,7 @@ flowchart LR
     evt_loyalty_campaign_events_CampaignPaused --> proj_loyalty_projections_campaign_catalog_CampaignCatalogProjector
     evt_loyalty_reward_events_PointsEarned --> proj_loyalty_projections_points_leaderboard_PointsLeaderboardProjector
     evt_loyalty_reward_events_PointsRedeemed --> proj_loyalty_projections_points_leaderboard_PointsLeaderboardProjector
+    evt_loyalty_reward_events_PointsRefunded --> proj_loyalty_projections_points_leaderboard_PointsLeaderboardProjector
     evt_loyalty_reward_events_RewardAccountEnrolled --> proj_loyalty_projections_points_leaderboard_PointsLeaderboardProjector
     evt_loyalty_redemption_events_PointsReserved --> proj_loyalty_projections_redemption_view_RedemptionViewProjector
     evt_loyalty_redemption_events_RedemptionCompensated --> proj_loyalty_projections_redemption_view_RedemptionViewProjector
@@ -169,6 +175,7 @@ flowchart LR
     evt_loyalty_redemption_events_VoucherIssued --> proj_loyalty_projections_redemption_view_RedemptionViewProjector
     evt_loyalty_reward_events_PointsEarned --> proj_loyalty_projections_reward_account_view_RewardAccountViewProjector
     evt_loyalty_reward_events_PointsRedeemed --> proj_loyalty_projections_reward_account_view_RewardAccountViewProjector
+    evt_loyalty_reward_events_PointsRefunded --> proj_loyalty_projections_reward_account_view_RewardAccountViewProjector
     evt_loyalty_reward_events_RewardAccountClosed --> proj_loyalty_projections_reward_account_view_RewardAccountViewProjector
     evt_loyalty_reward_events_RewardAccountEnrolled --> proj_loyalty_projections_reward_account_view_RewardAccountViewProjector
     evt_loyalty_reward_events_TierUpgraded --> proj_loyalty_projections_reward_account_view_RewardAccountViewProjector

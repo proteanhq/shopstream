@@ -67,6 +67,7 @@ bronze/silver/gold/platinum), `points_balance` (default 0), `lifetime_points` (d
 | `issue_card(card_number)` | Attaches the 1:1 `MembershipCard` (at most one); raises `MembershipCardIssuedV2` (`issued_on` as a date) |
 | `earn_points(amount, reason?)` | Increments balance + lifetime; appends ledger entry; raises `PointsEarned`; may promote tier (raises `TierUpgraded`) |
 | `redeem_points(amount, reason?)` | Decrements balance (not lifetime); appends ledger entry; raises `PointsRedeemed` |
+| `refund_points(amount, reason?)` | Increments balance (not lifetime, so the tier never changes); appends an `adjust` ledger entry; raises `PointsRefunded` |
 | `close()` | Sets status Closed (terminal); raises `RewardAccountClosed` |
 
 **Tier progression:** earning points can promote the account when **lifetime** points cross a
@@ -126,7 +127,8 @@ ShopStream's **second** process manager and the one that exercises the saga feat
 - **dict `correlate`** — `correlate={"redemption_id": "redemption_id"}` (maps a PM field to the
   event field), vs the ordering saga's bare-string form;
 - a **compensation** path — on `VoucherIssuanceFailed` it refunds the reserved points (a
-  compensating `EarnPoints` command) and marks the redemption compensated;
+  compensating `RefundPoints` command, which adds no lifetime points and ignores promo
+  multipliers) and marks the redemption compensated;
 - explicit **`end=True`** on the terminal compensation handler (the success branch ends via
   **`mark_as_complete()`** instead, so both finalisation styles appear).
 
@@ -149,8 +151,8 @@ breadth-first, so the saga completes, and the synchronous end-to-end completion 
 ## Events
 
 **RewardAccount events** (`reward/events.py`): `RewardAccountEnrolled`, `PointsEarned`,
-`PointsRedeemed`, `TierUpgraded`, `MembershipCardIssuedV2`, `MembershipCardIssued` (deprecated),
-`RewardAccountClosed`.
+`PointsRedeemed`, `PointsRefunded`, `TierUpgraded`, `MembershipCardIssuedV2`,
+`MembershipCardIssued` (deprecated), `RewardAccountClosed`.
 
 `PointsEarned` and `PointsRedeemed` carry the count in `points`, declared with
 `renamed_from="amount"`, so stored payloads written under the old name still load. The
@@ -183,7 +185,7 @@ Both forms are supported, and a v1 replay runs both.
 | File | Commands | Handler |
 |------|---------|---------|
 | `reward/enrollment.py` | `EnrollRewardAccount` | `EnrollRewardAccountHandler` |
-| `reward/points.py` | `EarnPoints`, `RedeemPoints` | `PointsHandler` |
+| `reward/points.py` | `EarnPoints`, `RedeemPoints`, `RefundPoints` | `PointsHandler` |
 | `campaign/management.py` | `LaunchCampaign`, `ActivateCampaign`, `PauseCampaign`, `ExpireCampaign` | `PromoCampaignHandler` |
 
 Points transfer is **not** a CQRS command — see the domain/application services below.

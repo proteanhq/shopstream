@@ -6,7 +6,7 @@ Protean's saga support that the ordering `OrderCheckoutSaga` does not:
   * **dict ``correlate``** — ``{"redemption_id": "redemption_id"}`` (the dict form, mapping a
     PM field to the event field) rather than the bare-string form;
   * a **compensation** path — when the voucher cannot be issued, the saga refunds the points
-    it reserved (a compensating ``EarnPoints`` command) and records the compensation;
+    it reserved (a compensating ``RefundPoints`` command) and records the compensation;
   * explicit **``end=True``** on the terminal compensation handler (the success branch ends via
     ``mark_as_complete()`` instead, so both finalisation styles are shown).
 
@@ -123,7 +123,7 @@ class RedemptionSaga:
     def on_voucher_failed(self, event: VoucherIssuanceFailed) -> None:
         """Step 3b: COMPENSATE — refund the reserved points and mark compensated. Saga ends."""
         from loyalty.redemption.commands import CompensateRedemption
-        from loyalty.reward.points import EarnPoints
+        from loyalty.reward.points import RefundPoints
 
         self.status = "compensated"
         self.failure_reason = event.reason
@@ -132,7 +132,7 @@ class RedemptionSaga:
         # on_requested, the start handler, always sets account_id before this step runs.
         assert self.account_id is not None
         current_domain.process(
-            EarnPoints(
+            RefundPoints(
                 account_id=self.account_id,
                 amount=self.points,
                 reason=f"redemption_refund:{event.redemption_id}",

@@ -351,6 +351,22 @@
 | points | Integer | Yes | — |
 | reason | String | No | max_length=255 |
 
+#### PointsRefunded
+
+- **Type**: `Loyalty.PointsRefunded.v1`
+- **Version**: 1
+- **Published**: No
+- **Fact Event**: No
+
+| Field | Type | Required | Constraints |
+|-------|------|----------|-------------|
+| account_id | String | Yes | max_length=255, min_length=1 |
+| balance_after | Integer | Yes | — |
+| customer_id | String | No | max_length=255 |
+| occurred_at | DateTime | Yes | — |
+| points | Integer | Yes | — |
+| reason | String | No | max_length=255 |
+
 #### RewardAccountClosed
 
 - **Type**: `Loyalty.RewardAccountClosed.v1`
@@ -420,6 +436,17 @@
 #### RedeemPoints
 
 - **Type**: `Loyalty.RedeemPoints.v1`
+- **Version**: 1
+
+| Field | Type | Required | Constraints |
+|-------|------|----------|-------------|
+| account_id | Identifier | Yes | min_length=1 |
+| amount | Integer | Yes | — |
+| reason | String | No | max_length=255 |
+
+#### RefundPoints
+
+- **Type**: `Loyalty.RefundPoints.v1`
 - **Version**: 1
 
 | Field | Type | Required | Constraints |

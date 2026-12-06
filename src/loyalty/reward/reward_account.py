@@ -348,6 +348,30 @@ class RewardAccount(Auditable):
             )
         )
 
+    def refund_points(self, amount: int, reason: str | None = "redemption_refund") -> None:
+        """Add ``amount`` to the balance without changing lifetime points or the tier.
+
+        Records an ``adjust`` ledger entry and raises ``PointsRefunded``. Raises
+        ``ValidationError`` when ``amount`` is not positive. The caller refunds only points
+        a redemption took out of this account.
+        """
+        from loyalty.reward.events import PointsRefunded
+
+        if amount <= 0:
+            raise ValidationError({"amount": ["Amount must be positive"]})
+        self.points_balance += amount
+        self._record_entry("adjust", amount, reason)
+        self.raise_(
+            PointsRefunded(
+                account_id=self.id,
+                customer_id=self.customer_id,
+                points=amount,
+                balance_after=self.points_balance,
+                reason=reason,
+                occurred_at=datetime.now(UTC),
+            )
+        )
+
     def close(self) -> None:
         from loyalty.reward.events import RewardAccountClosed
 
