@@ -53,7 +53,7 @@ class PointsHandler:
 
     @handle(RefundPoints)
     def refund(self, command: RefundPoints) -> None:
-        # No promo multiplier: a refund returns the exact points a redemption took.
+        # No promo multiplier: the saga passes the exact points the redemption reserved.
         repo = current_domain.repository_for(RewardAccount)
         account = repo.get(command.account_id)
         account.refund_points(command.amount, reason=command.reason)

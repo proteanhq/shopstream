@@ -49,6 +49,15 @@ def _view(redemption_id):
     return current_domain.repository_for(RedemptionView).get(redemption_id)
 
 
+def _assert_refunded(account_id, redemption_id, points):
+    assert _view(redemption_id).status == "compensated"
+    account = current_domain.repository_for(RewardAccount).get(account_id)
+    refunds = [e for e in account.entries if e.entry_type == "adjust"]
+    assert len(refunds) == 1
+    assert refunds[0].amount == points
+    assert refunds[0].reason == f"redemption_refund:{redemption_id}"
+
+
 class TestRedemptionStart:
     """Deterministic behaviour: the saga starts, reserves points, and records the redemption."""
 
@@ -111,14 +120,19 @@ class TestFailedRedemptionRefund:
             asynchronous=False,
         )
         current_domain.process(ActivateCampaign(campaign_id=campaign_id), asynchronous=False)
+        current_domain.process(EarnPoints(account_id=account_id, amount=10, reason="promo"), asynchronous=False)
+        assert _balance(account_id) == 520  # the x2 campaign is in effect
 
-        _request(account_id, points=100, reward_code="FAIL-STOCK")
+        rid = _request(account_id, points=100, reward_code="FAIL-STOCK")
 
-        assert _balance(account_id) == 500
+        _assert_refunded(account_id, rid, points=100)
+        assert _balance(account_id) == 520
 
     def test_refund_adds_no_lifetime_points_and_keeps_the_tier(self):
         account_id = _funded_account(customer_id="cust-refund-tier", points=900)
-        _request(account_id, points=900, reward_code="FAIL-STOCK")
+        rid = _request(account_id, points=900, reward_code="FAIL-STOCK")
+
+        _assert_refunded(account_id, rid, points=900)
 
         account = current_domain.repository_for(RewardAccount).get(account_id)
         assert account.points_balance == 900
@@ -127,7 +141,9 @@ class TestFailedRedemptionRefund:
 
     def test_refund_restores_the_account_view_balance_only(self):
         account_id = _funded_account(customer_id="cust-refund-view", points=500)
-        _request(account_id, points=100, reward_code="FAIL-STOCK")
+        rid = _request(account_id, points=100, reward_code="FAIL-STOCK")
+
+        _assert_refunded(account_id, rid, points=100)
 
         view = current_domain.repository_for(RewardAccountView).get(account_id)
         assert view.points_balance == 500
@@ -136,7 +152,9 @@ class TestFailedRedemptionRefund:
 
     def test_refund_restores_the_leaderboard_balance(self):
         account_id = _funded_account(customer_id="cust-refund-board", points=500)
-        _request(account_id, points=100, reward_code="FAIL-STOCK")
+        rid = _request(account_id, points=100, reward_code="FAIL-STOCK")
+
+        _assert_refunded(account_id, rid, points=100)
 
         entry = current_domain.view_for(PointsLeaderboard).get(account_id)
         assert entry.points_balance == 500

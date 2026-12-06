@@ -349,11 +349,11 @@ class RewardAccount(Auditable):
         )
 
     def refund_points(self, amount: int, reason: str | None = "redemption_refund") -> None:
-        """Return points that a failed redemption took out of the balance.
+        """Add ``amount`` to the balance without changing lifetime points or the tier.
 
-        Adds ``amount`` to the balance only. Lifetime points and the tier stay as they are,
-        because the points were earned once already. Records an ``adjust`` ledger entry and
-        raises ``PointsRefunded``. Raises ``ValidationError`` when ``amount`` is not positive.
+        Records an ``adjust`` ledger entry and raises ``PointsRefunded``. Raises
+        ``ValidationError`` when ``amount`` is not positive. The caller refunds only points
+        a redemption took out of this account.
         """
         from loyalty.reward.events import PointsRefunded
 

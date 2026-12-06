@@ -74,12 +74,14 @@ class TestRewardCommands:
             asynchronous=False,
         )
         current_domain.process(ActivateCampaign(campaign_id=campaign_id), asynchronous=False)
+        current_domain.process(EarnPoints(account_id=account_id, amount=10), asynchronous=False)
+        assert current_domain.repository_for(RewardAccount).get(account_id).points_balance == 120
 
         current_domain.process(RefundPoints(account_id=account_id, amount=30), asynchronous=False)
 
         account = current_domain.repository_for(RewardAccount).get(account_id)
-        assert account.points_balance == 130
-        assert account.lifetime_points == 100
+        assert account.points_balance == 150
+        assert account.lifetime_points == 120
         refunds = [e for e in account.entries if e.entry_type == "adjust"]
         assert len(refunds) == 1
         assert refunds[0].amount == 30
